@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KYC Five Credit — Documentação Técnica</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;--surface:#fff;--surface2:#f8faff;
+  --blue:#1a3fd4;--blue2:#0f2ba8;--blue-light:#e8eeff;--blue-mid:#4a6ef5;
+  --text:#0d1333;--text2:#3d4a7a;--text3:#7a87b8;
+  --border:#dce3f8;--border2:#b0beee;
+  --ok:#00a878;--ok-bg:#edfff9;
+  --green:#1a7a4a;--green-light:#eafff3;--green-border:#b8e8cc;
+  --err:#dc3545;
+  --radius:10px;
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding:0 0 80px;font-weight:400}
+
+/* HEADER */
+.hdr{background:#fff;border-bottom:1px solid var(--border);padding:0 48px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(26,63,212,0.07)}
+.logo{display:flex;align-items:center;gap:4px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.badge{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);background:var(--blue-light);border:1px solid rgba(26,63,212,0.2);padding:5px 14px;border-radius:20px}
+
+/* LAYOUT */
+.wrap{max-width:980px;margin:0 auto;padding:40px 40px 0;display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:start}
+
+/* SIDEBAR NAV */
+.nav{position:sticky;top:88px}
+.nav-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.nav-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.nav-list a{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;font-weight:500;color:var(--text2);text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:all .15s}
+.nav-list a:hover{background:var(--blue-light);color:var(--blue)}
+.nav-list a.active{background:var(--blue-light);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background .15s}
+.nav-list a.active .nav-dot,.nav-list a:hover .nav-dot{background:var(--blue)}
+
+/* CONTENT */
+.content{min-width:0}
+
+.hero-card{background:linear-gradient(135deg,var(--blue2) 0%,#2d55e8 60%,var(--blue-mid) 100%);border-radius:16px;padding:36px 40px;margin-bottom:32px;position:relative;overflow:hidden;color:#fff}
+.hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%}
+.hero-title{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px;position:relative}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.7;position:relative}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative}
+.hero-tag{font-size:10px;font-weight:600;letter-spacing:.5px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.85)}
+
+.section{margin-bottom:40px;scroll-margin-top:96px}
+.sec-badge{display:inline-flex;align-items:center;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);background:var(--blue-light);border:1px solid rgba(26,63,212,0.15);padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.sec-badge.green{color:var(--green);background:var(--green-light);border-color:rgba(26,122,74,0.2)}
+.sec-badge.orange{color:#b45309;background:#fffbeb;border-color:#fcd34d}
+.sec-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:-0.3px}
+.sec-sub{font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:16px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;box-shadow:0 2px 12px rgba(26,63,212,0.04)}
+.clbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead{background:var(--surface2)}
+thead th{padding:10px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:9px 14px;color:var(--text2);line-height:1.5}
+tbody td:first-child{color:var(--text);font-weight:500}
+.tag{display:inline-flex;align-items:center;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:20px}
+.tag.req{color:var(--err);background:#fff0f0;border:1px solid #ffd0d0}
+.tag.opt{color:var(--text3);background:var(--surface2);border:1px solid var(--border)}
+.tag.yes{color:var(--ok);background:var(--ok-bg);border:1px solid #b8e8cc}
+.tag.no{color:var(--text3);background:var(--surface2);border:1px solid var(--border)}
+.tag.blue{color:var(--blue);background:var(--blue-light);border:1px solid rgba(26,63,212,0.2)}
+
+/* CODE */
+pre{background:#0d1333;border-radius:var(--radius);padding:18px 20px;overflow-x:auto;margin:0;font-size:11.5px;line-height:1.7}
+code{font-family:'Fira Code','Cascadia Code',monospace;color:#e2e8f0}
+.code-block{margin-bottom:12px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.code-hdr{background:var(--surface2);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.code-hdr span{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.code-hdr .lang{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);background:var(--blue-light);padding:2px 8px;border-radius:20px}
+.kw{color:#93c5fd}.str{color:#86efac}.cm{color:#475569;font-style:italic}.fn{color:#f9a8d4}.num{color:#fcd34d}.key{color:#c4b5fd}
+
+/* IBOX */
+.ibox{border-left:3px solid var(--blue);padding:14px 18px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.7;background:var(--blue-light);border-radius:0 8px 8px 0}
+.ibox strong{color:var(--text);display:block;margin-bottom:4px;font-size:13px;font-weight:600}
+.ibox.green{border-left-color:var(--green);background:var(--green-light)}
+.ibox.green strong{color:#1a4a2e}
+.ibox.orange{border-left-color:#d97706;background:#fffbeb}
+.ibox.orange strong{color:#92400e}
+
+/* CHECKLIST */
+.ck-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.ck-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--text2);line-height:1.5}
+.ck-box{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--surface2)}
+.ck-box.done{background:var(--blue);border-color:var(--blue);color:#fff;font-size:9px;font-weight:700}
+
+/* FLOW */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:12px 0}
+.flow-step{display:flex;flex-direction:column;align-items:center;gap:4px}
+.flow-box{background:var(--blue-light);border:1.5px solid rgba(26,63,212,0.2);border-radius:8px;padding:8px 14px;font-size:11px;font-weight:600;color:var(--blue);text-align:center;white-space:nowrap}
+.flow-box.green{background:var(--green-light);border-color:var(--green-border);color:var(--green)}
+.flow-box.orange{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.flow-box.red{background:#fff0f0;border-color:#ffd0d0;color:var(--err)}
+.flow-arrow{font-size:16px;color:var(--text3);padding:0 6px;display:flex;align-items:center}
+.flow-label{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:36px 0}
+
+/* STATE */
+.states{display:flex;flex-direction:column;gap:8px}
+.state-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px}
+.state-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.state-name{font-size:11px;font-weight:700;color:var(--text);min-width:120px}
+.state-desc{font-size:11px;color:var(--text3);flex:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">
+    <svg width="120" height="64" viewBox="0 0 120 64" fill="none">
+      <text x="8" y="49" font-family="Arial Black,Arial,sans-serif" font-size="26" font-weight="900" fill="#0000FF">FIVE</text>
+      <text x="55" y="62" font-family="Arial,sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="middle" letter-spacing="0.3">credit</text>
+      <rect x="79" y="4"  width="14" height="5" fill="#0000FF"/>
+      <rect x="79" y="9"  width="5"  height="5" fill="#0000FF"/>
+      <rect x="88" y="14" width="5"  height="5" fill="#0000FF"/>
+      <rect x="79" y="19" width="14" height="5" fill="#0000FF"/>
+    </svg>
+  </div>
+  <div class="hdr-right">
+    <div class="badge">Documentação Técnica · Interno</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- SIDEBAR -->
+  <nav class="nav">
+    <div class="nav-title">Conteúdo</div>
+    <ul class="nav-list">
+      <li><a href="#visao-geral" class="active"><span class="nav-dot"></span>Visão Geral</a></li>
+      <li><a href="#frontend"><span class="nav-dot"></span>Frontend & Deploy</a></li>
+      <li><a href="#estrutura"><span class="nav-dot"></span>Estrutura do Formulário</a></li>
+      <li><a href="#campos"><span class="nav-dot"></span>Campos & Validação</a></li>
+      <li><a href="#documentos"><span class="nav-dot"></span>Upload de Documentos</a></li>
+      <li><a href="#api"><span class="nav-dot"></span>API & Endpoint</a></li>
+      <li><a href="#payload"><span class="nav-dot"></span>Modelo de Dados</a></li>
+      <li><a href="#regras"><span class="nav-dot"></span>Regras de Negócio</a></li>
+      <li><a href="#seguranca"><span class="nav-dot"></span>Segurança</a></li>
+      <li><a href="#estados"><span class="nav-dot"></span>Estados do Processo</a></li>
+      <li><a href="#integracao"><span class="nav-dot"></span>Integração Frontend</a></li>
+      <li><a href="#env"><span class="nav-dot"></span>Configuração</a></li>
+    </ul>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="hero-card">
+      <div class="hero-title">KYC Five Credit — Documentação Técnica</div>
+      <div class="hero-sub">Especificações de backend, endpoints, modelo de dados e guia de deploy.<br>Uso interno — equipa de engenharia.</div>
+      <div class="hero-tags">
+        <span class="hero-tag">Lei n.º 83/2017</span>
+        <span class="hero-tag">RGPD · UE 2016/679</span>
+        <span class="hero-tag">REST API</span>
+        <span class="hero-tag">multipart/form-data</span>
+        <span class="hero-tag">Vercel / Netlify</span>
+        <span class="hero-tag">v1.0.0</span>
+      </div>
+    </div>
+
+    <!-- VISÃO GERAL -->
+    <div class="section" id="visao-geral">
+      <div class="sec-badge">Intro</div>
+      <div class="sec-title">Visão Geral</div>
+      <div class="sec-sub">Contexto técnico e stack utilizada.</div>
+      <div class="card">
+        <div class="clbl">Stack Frontend</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Componente</th><th>Detalhe</th></tr></thead>
+            <tbody>
+              <tr><td>Linguagem</td><td>HTML5 + CSS3 + JavaScript (vanilla, sem framework)</td></tr>
+              <tr><td>Tipografia</td><td>Inter — Google Fonts</td></tr>
+              <tr><td>Persistência local</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">localStorage</code> — chave <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">fc_kyc</code></td></tr>
+              <tr><td>Internacionalização</td><td>Sistema i18n próprio — atributos <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">data-i18n</code>, suporte PT / EN</td></tr>
+              <tr><td>Referência interna</td><td>Gerada no cliente: <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">FIVE-00-XXXXXX</code> — deve ser substituída pelo servidor</td></tr>
+              <tr><td>Build step</td><td>Nenhum — ficheiro único <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">index.html</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRONTEND & DEPLOY -->
+    <div class="section" id="frontend">
+      <div class="sec-badge">Deploy</div>
+      <div class="sec-title">Frontend & Deploy</div>
+      <div class="sec-sub">O formulário é HTML estático — deploy em Vercel ou Netlify sem configuração de build.</div>
+
+      <div class="ibox">
+        <strong>Domínio recomendado</strong>
+        Configurar CNAME <code>kyc.fivecredit.pt</code> a apontar para o endpoint gerado pela plataforma de deploy.
+      </div>
+
+      <div class="card">
+        <div class="clbl">Vercel</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>Terminal</span><span class="lang">bash</span></div>
+          <pre><code><span class="cm"># Instalar CLI e fazer deploy</span>
+<span class="fn">npm</span> i -g vercel
+<span class="fn">cd</span> kyc-fivecredit
+<span class="fn">vercel</span> --prod</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">Headers de Segurança — vercel.json</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>vercel.json</span><span class="lang">json</span></div>
+          <pre><code><span class="key">{</span>
+  <span class="str">"headers"</span><span class="key">:</span> <span class="key">[{</span>
+    <span class="str">"source"</span><span class="key">:</span> <span class="str">"/(.*)"</span><span class="key">,</span>
+    <span class="str">"headers"</span><span class="key">:</span> <span class="key">[</span>
+      <span class="key">{</span> <span class="str">"key"</span><span class="key">:</span> <span class="str">"X-Frame-Options"</span><span class="key">,</span> <span class="str">"value"</span><span class="key">:</span> <span class="str">"DENY"</span> <span class="key">},</span>
+      <span class="key">{</span> <span class="str">"key"</span><span class="key">:</span> <span class="str">"X-Content-Type-Options"</span><span class="key">,</span> <span class="str">"value"</span><span class="key">:</span> <span class="str">"nosniff"</span> <span class="key">},</span>
+      <span class="key">{</span> <span class="str">"key"</span><span class="key">:</span> <span class="str">"Referrer-Policy"</span><span class="key">,</span> <span class="str">"value"</span><span class="key">:</span> <span class="str">"strict-origin-when-cross-origin"</span> <span class="key">}</span>
+    <span class="key">]</span>
+  <span class="key">}]</span>
+<span class="key">}</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTRUTURA -->
+    <div class="section" id="estrutura">
+      <div class="sec-badge">Formulário</div>
+      <div class="sec-title">Estrutura do Formulário</div>
+      <div class="sec-sub">9 secções — prefixos de campo HTML por secção.</div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Secção</th><th>Prefixo HTML</th><th>Descrição</th></tr></thead>
+            <tbody>
+              <tr><td>Referência</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">ref_, prop_</code></td><td>Identificação do processo e produto solicitado</td></tr>
+              <tr><td>A</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">a_*</code></td><td>Identificação da Empresa</td></tr>
+              <tr><td>B</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">b_*</code></td><td>Pedido de Financiamento</td></tr>
+              <tr><td>C</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">c{n}_*</code></td><td>Avalista(s) — dinâmico, n ≥ 1</td></tr>
+              <tr><td>—</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">bef_*</code></td><td>Beneficiário Efetivo</td></tr>
+              <tr><td>D</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">p{1-4}_*</code></td><td>Pessoa Politicamente Exposta (PeP)</td></tr>
+              <tr><td>E</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">f{1-3}, g{1-6}</code></td><td>Documentos Obrigatórios</td></tr>
+              <tr><td>F</td><td><code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:11px">esg_*</code></td><td>Questionário ESG (20 questões + 2 multi-check)</td></tr>
+              <tr><td>G</td><td>—</td><td>Proteção de Dados & Declarações</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMPOS -->
+    <div class="section" id="campos">
+      <div class="sec-badge">Validação</div>
+      <div class="sec-title">Campos & Validação</div>
+      <div class="sec-sub">Campos com <code style="background:var(--surface2);padding:1px 6px;border-radius:4px">data-req</code> são validados no frontend antes da submissão. O backend deve revalidar todos.</div>
+
+      <div class="card">
+        <div class="clbl">Campos Obrigatórios</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Campo</th><th>Name HTML</th><th>Tipo</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Empresa / Entidade</td><td><code style="font-size:11px">prop_nome</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Denominação Social</td><td><code style="font-size:11px">a_denom</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>NIPC</td><td><code style="font-size:11px">a_nipc</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Sede Social</td><td><code style="font-size:11px">a_morada</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Montante Solicitado</td><td><code style="font-size:11px">b_montante</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Finalidade do Financiamento</td><td><code style="font-size:11px">b_finalidade</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Nome do Avalista n</td><td><code style="font-size:11px">c{n}_nome</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Data Nascimento Avalista n</td><td><code style="font-size:11px">c{n}_nasc</code></td><td>date</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Nacionalidade Avalista n</td><td><code style="font-size:11px">c{n}_nac</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>N.º Documento Avalista n</td><td><code style="font-size:11px">c{n}_docnum</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Validade Documento Avalista n</td><td><code style="font-size:11px">c{n}_validade</code></td><td>date</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>NIF Avalista n</td><td><code style="font-size:11px">c{n}_nif</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Residência Avalista n</td><td><code style="font-size:11px">c{n}_res1</code></td><td>text</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Telefone Avalista n</td><td><code style="font-size:11px">c{n}_tel</code></td><td>tel</td><td><span class="tag req">Obrigatório</span></td></tr>
+              <tr><td>Email Avalista n</td><td><code style="font-size:11px">c{n}_email</code></td><td>email</td><td><span class="tag req">Obrigatório</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">Campos de Seleção</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Campo</th><th>ID / Name</th><th>Tipo</th></tr></thead>
+            <tbody>
+              <tr><td>Produto Solicitado</td><td><code style="font-size:11px">product-opts</code></td><td><span class="tag blue">radio single</span></td></tr>
+              <tr><td>Destino dos Fundos</td><td><code style="font-size:11px">dest_funds[]</code></td><td><span class="tag blue">checkbox multi</span></td></tr>
+              <tr><td>Origem dos Fundos</td><td><code style="font-size:11px">repay_source[]</code></td><td><span class="tag blue">checkbox multi</span></td></tr>
+              <tr><td>Tipo de Documento Avalista</td><td><code style="font-size:11px">doc{n}-opts</code></td><td><span class="tag blue">radio single</span></td></tr>
+              <tr><td>Estado Civil Avalista</td><td><code style="font-size:11px">civil{n}-opts</code></td><td><span class="tag blue">radio single</span></td></tr>
+              <tr><td>PeP Q1–Q4</td><td><code style="font-size:11px">pep_q1 … pep_q4</code></td><td><span class="tag blue">yes / no</span></td></tr>
+              <tr><td>Beneficiário Efetivo</td><td><code style="font-size:11px">beneficial_owner</code></td><td><span class="tag blue">yes / no</span></td></tr>
+              <tr><td>ESG Q1–Q20</td><td><code style="font-size:11px">esg_q{n}</code></td><td><span class="tag blue">yes / no</span></td></tr>
+              <tr><td>ESG Q21 — Impacto Ambiental</td><td><code style="font-size:11px">esg_q21[]</code></td><td><span class="tag blue">checkbox multi</span></td></tr>
+              <tr><td>ESG Q22 — Pegada Carbónica</td><td><code style="font-size:11px">esg_q22[]</code></td><td><span class="tag blue">checkbox multi</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div class="section" id="documentos">
+      <div class="sec-badge">Ficheiros</div>
+      <div class="sec-title">Upload de Documentos</div>
+      <div class="sec-sub">Todos os documentos são enviados via <code style="background:var(--surface2);padding:1px 6px;border-radius:4px">multipart/form-data</code> com campo <code style="background:var(--surface2);padding:1px 6px;border-radius:4px">file_{id}[]</code>.</div>
+
+      <div class="ibox orange">
+        <strong>Regras de ficheiro</strong>
+        Formatos aceites: <strong>PDF, JPG, PNG</strong> · Máx. por ficheiro: <strong>10 MB</strong> · Máx. por submissão: <strong>50 MB</strong> · Múltiplos ficheiros permitidos por campo.
+      </div>
+
+      <div class="card">
+        <div class="clbl">Documentação Empresarial</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Campo FormData</th><th>Documento</th></tr></thead>
+            <tbody>
+              <tr><td>f1</td><td><code style="font-size:11px">file_f1[]</code></td><td>Certidão permanente do Registo Comercial</td></tr>
+              <tr><td>f2</td><td><code style="font-size:11px">file_f2[]</code></td><td>Ata ou Procuração para KYC / Contrato de Financiamento</td></tr>
+              <tr><td>f3</td><td><code style="font-size:11px">file_f3[]</code></td><td>Organigrama da estrutura societária</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">Documentação do Avalista</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Campo FormData</th><th>Documento</th></tr></thead>
+            <tbody>
+              <tr><td>g1</td><td><code style="font-size:11px">file_g1[]</code></td><td>Documento de Identificação (CC, BI ou Passaporte)</td></tr>
+              <tr><td>g2</td><td><code style="font-size:11px">file_g2[]</code></td><td>Demonstração da liquidação de IRS do último ano</td></tr>
+              <tr><td>g3</td><td><code style="font-size:11px">file_g3[]</code></td><td>Evidência de património</td></tr>
+              <tr><td>g4</td><td><code style="font-size:11px">file_g4[]</code></td><td>Declaração de não dívida à Autoridade Tributária</td></tr>
+              <tr><td>g5</td><td><code style="font-size:11px">file_g5[]</code></td><td>Declaração de não dívida à Segurança Social</td></tr>
+              <tr><td>g6</td><td><code style="font-size:11px">file_g6[]</code></td><td>3 Últimos Recibos de Vencimento</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- API -->
+    <div class="section" id="api">
+      <div class="sec-badge">Backend</div>
+      <div class="sec-title">API & Endpoints</div>
+      <div class="sec-sub">Endpoints REST a implementar pela equipa de backend.</div>
+
+      <div class="card">
+        <div class="clbl">Endpoint Principal</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>Submissão KYC</span><span class="lang">http</span></div>
+          <pre><code><span class="kw">POST</span> /api/v1/kyc/submit
+<span class="str">Content-Type:</span> multipart/form-data
+<span class="str">Authorization:</span> Bearer &lt;token&gt;</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">Endpoints Adicionais</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Método</th><th>Endpoint</th><th>Descrição</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag blue">GET</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}</code></td><td>Estado de uma submissão</td><td>applicant+</td></tr>
+              <tr><td><span class="tag blue">PATCH</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}</code></td><td>Atualizar dados (pré-aprovação)</td><td>applicant</td></tr>
+              <tr><td><span class="tag blue">POST</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}/documents</code></td><td>Upload adicional de documentos</td><td>applicant</td></tr>
+              <tr><td><span class="tag blue">GET</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}/documents</code></td><td>Listar documentos</td><td>analyst+</td></tr>
+              <tr><td><span class="tag yes">POST</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}/approve</code></td><td>Aprovar submissão</td><td>analyst</td></tr>
+              <tr><td><span class="tag req">POST</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}/reject</code></td><td>Rejeitar submissão</td><td>analyst</td></tr>
+              <tr><td><span class="tag blue">GET</span></td><td><code style="font-size:11px">/api/v1/kyc/{ref}/export/pdf</code></td><td>Gerar PDF final assinado</td><td>compliance+</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">CORS</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>Headers de resposta</span><span class="lang">http</span></div>
+          <pre><code><span class="str">Access-Control-Allow-Origin:</span> https://kyc.fivecredit.pt
+<span class="str">Access-Control-Allow-Methods:</span> POST, GET, PATCH, OPTIONS
+<span class="str">Access-Control-Allow-Headers:</span> Authorization, Content-Type</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYLOAD -->
+    <div class="section" id="payload">
+      <div class="sec-badge">Dados</div>
+      <div class="sec-title">Modelo de Dados</div>
+      <div class="sec-sub">JSON canónico esperado internamente após parsing do <code style="background:var(--surface2);padding:1px 6px;border-radius:4px">multipart/form-data</code>.</div>
+      <div class="card">
+        <div class="code-block">
+          <div class="code-hdr"><span>Payload JSON</span><span class="lang">json</span></div>
+          <pre><code><span class="key">{</span>
+  <span class="str">"ref"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"ref_interna"</span><span class="key">:</span> <span class="str">"FIVE-00-012345"</span><span class="key">,</span>
+    <span class="str">"prop_nome"</span><span class="key">:</span> <span class="str">"Empresa Exemplo, Lda."</span><span class="key">,</span>
+    <span class="str">"product"</span><span class="key">:</span> <span class="str">"Linha de Crédito Flex"</span>
+  <span class="key">},</span>
+  <span class="str">"company"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"a_denom"</span><span class="key">:</span> <span class="str">"Empresa Exemplo, Lda."</span><span class="key">,</span>
+    <span class="str">"a_nipc"</span><span class="key">:</span> <span class="str">"123456789"</span><span class="key">,</span>
+    <span class="str">"a_morada"</span><span class="key">:</span> <span class="str">"Rua Exemplo, 1, 1000-001 Lisboa"</span><span class="key">,</span>
+    <span class="str">"a_email"</span><span class="key">:</span> <span class="str">"geral@empresa.pt"</span>
+  <span class="key">},</span>
+  <span class="str">"financing"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"b_montante"</span><span class="key">:</span> <span class="str">"250000.00"</span><span class="key">,</span>
+    <span class="str">"b_prazo"</span><span class="key">:</span> <span class="str">"36 meses"</span><span class="key">,</span>
+    <span class="str">"b_finalidade"</span><span class="key">:</span> <span class="str">"Aquisição de equipamento"</span><span class="key">,</span>
+    <span class="str">"b_dest"</span><span class="key">:</span> <span class="key">[</span><span class="str">"Investimento"</span><span class="key">]</span>
+  <span class="key">},</span>
+  <span class="str">"guarantors"</span><span class="key">:</span> <span class="key">[{</span>
+    <span class="str">"index"</span><span class="key">:</span> <span class="num">1</span><span class="key">,</span>
+    <span class="str">"c_nome"</span><span class="key">:</span> <span class="str">"João Silva"</span><span class="key">,</span>
+    <span class="str">"c_nif"</span><span class="key">:</span> <span class="str">"123456789"</span><span class="key">,</span>
+    <span class="str">"c_validade"</span><span class="key">:</span> <span class="str">"2028-01-01"</span>
+  <span class="key">}],</span>
+  <span class="str">"pep"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"q1"</span><span class="key">:</span> <span class="key">{</span> <span class="str">"answer"</span><span class="key">:</span> <span class="str">"no"</span> <span class="key">},</span>
+    <span class="str">"q2"</span><span class="key">:</span> <span class="key">{</span> <span class="str">"answer"</span><span class="key">:</span> <span class="str">"no"</span> <span class="key">},</span>
+    <span class="str">"q3"</span><span class="key">:</span> <span class="key">{</span> <span class="str">"answer"</span><span class="key">:</span> <span class="str">"no"</span> <span class="key">},</span>
+    <span class="str">"q4"</span><span class="key">:</span> <span class="key">{</span> <span class="str">"answer"</span><span class="key">:</span> <span class="str">"no"</span> <span class="key">}</span>
+  <span class="key">},</span>
+  <span class="str">"esg"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"q1"</span><span class="key">:</span> <span class="str">"yes"</span><span class="key">,</span> <span class="str">"q2"</span><span class="key">:</span> <span class="str">"yes"</span><span class="key">,</span>
+    <span class="str">"q21"</span><span class="key">:</span> <span class="key">[</span><span class="str">"energia"</span><span class="key">,</span> <span class="str">"papel"</span><span class="key">],</span>
+    <span class="str">"q22"</span><span class="key">:</span> <span class="key">[</span><span class="str">"medicao"</span><span class="key">]</span>
+  <span class="key">},</span>
+  <span class="str">"metadata"</span><span class="key">:</span> <span class="key">{</span>
+    <span class="str">"submitted_at"</span><span class="key">:</span> <span class="str">"2026-04-10T14:32:00Z"</span><span class="key">,</span>
+    <span class="str">"lang"</span><span class="key">:</span> <span class="str">"pt"</span><span class="key">,</span>
+    <span class="str">"guarantor_count"</span><span class="key">:</span> <span class="num">1</span><span class="key">,</span>
+    <span class="str">"form_version"</span><span class="key">:</span> <span class="str">"1.0.0"</span>
+  <span class="key">}</span>
+<span class="key">}</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGRAS -->
+    <div class="section" id="regras">
+      <div class="sec-badge">Negócio</div>
+      <div class="sec-title">Regras de Negócio</div>
+      <div class="sec-sub">Validações obrigatórias do lado do servidor.</div>
+      <div class="card">
+        <div class="clbl">Checklist de Implementação Backend</div>
+        <ul class="ck-list">
+          <li class="ck-item"><div class="ck-box"></div><span><strong>ref_interna</strong> gerada e garantida como única pelo servidor — não confiar no valor do cliente</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span><strong>a_nipc</strong> e <strong>c{n}_nif</strong> validados pelo algoritmo de verificação de NIF português (módulo 11)</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span><strong>b_iban</strong> validado com algoritmo IBAN (mod-97)</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span><strong>c{n}_validade</strong> (validade do documento) deve ser data futura</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Pelo menos <strong>1 avalista</strong> obrigatório — rejeitar submissões sem avalista</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>MIME type dos ficheiros validado no servidor independentemente da extensão</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Scan antivírus de todos os ficheiros antes de persistir (ex: ClamAV, AWS Macie)</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Se qualquer PeP Q1–Q4 = <strong>yes</strong> → flag <code>pep_flag: true</code> → estado <code>edd_review</code></span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Email de confirmação ao requerente + notificação à equipa de compliance após submissão</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Audit log imutável de todas as operações sobre o processo</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Retenção de dados mínima de <strong>5 anos</strong> (Lei n.º 83/2017, art. 51.º)</span></li>
+          <li class="ck-item"><div class="ck-box"></div><span>Campos PII encriptados na DB (NIF, IBAN, N.º Documento) — AES-256</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SEGURANÇA -->
+    <div class="section" id="seguranca">
+      <div class="sec-badge">Segurança</div>
+      <div class="sec-title">Segurança</div>
+      <div class="sec-sub">Requisitos mínimos de segurança para o backend e infraestrutura.</div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Medida</th><th>Detalhe</th></tr></thead>
+            <tbody>
+              <tr><td>Autenticação</td><td>JWT Bearer token — expiração ≤ 1h</td></tr>
+              <tr><td>Autorização</td><td>RBAC: <code style="font-size:11px">applicant</code> · <code style="font-size:11px">analyst</code> · <code style="font-size:11px">compliance</code> · <code style="font-size:11px">admin</code></td></tr>
+              <tr><td>Transporte</td><td>TLS 1.2+ obrigatório em todos os endpoints</td></tr>
+              <tr><td>Rate limiting</td><td>Máx. 10 submissões / hora / IP</td></tr>
+              <tr><td>CSRF</td><td>Token CSRF em todas as operações de escrita</td></tr>
+              <tr><td>Ficheiros</td><td>Scan antivírus + validação MIME antes de persistir</td></tr>
+              <tr><td>Storage</td><td>Bucket S3 (ou equiv.) com encriptação AES-256 at-rest</td></tr>
+              <tr><td>PII em DB</td><td>NIF, IBAN, N.º Documento encriptados (AES-256)</td></tr>
+              <tr><td>Logs</td><td>Sem PII em logs — usar ref_interna como identificador</td></tr>
+              <tr><td>Acesso</td><td>Dados KYC acessíveis apenas a roles <code style="font-size:11px">compliance</code> e <code style="font-size:11px">admin</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTADOS -->
+    <div class="section" id="estados">
+      <div class="sec-badge">Fluxo</div>
+      <div class="sec-title">Estados do Processo</div>
+      <div class="sec-sub">Máquina de estados de uma submissão KYC.</div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="clbl">Fluxo</div>
+        <div class="flow">
+          <div class="flow-step"><div class="flow-box">draft</div><div class="flow-label">local</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box">submitted</div><div class="flow-label">API</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box">under_review</div><div class="flow-label">analista</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box orange">edd_review</div><div class="flow-label">PeP flag</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step" style="gap:6px">
+            <div class="flow-box green">approved</div>
+            <div class="flow-box red">rejected</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="states">
+          <div class="state-row"><div class="state-dot" style="background:var(--text3)"></div><div class="state-name">draft</div><div class="state-desc">Guardado localmente no browser — não submetido</div></div>
+          <div class="state-row"><div class="state-dot" style="background:var(--blue)"></div><div class="state-name">submitted</div><div class="state-desc">Formulário submetido — a aguardar revisão</div></div>
+          <div class="state-row"><div class="state-dot" style="background:var(--blue-mid)"></div><div class="state-name">under_review</div><div class="state-desc">Em análise pelo analista de crédito</div></div>
+          <div class="state-row"><div class="state-dot" style="background:#d97706"></div><div class="state-name">edd_review</div><div class="state-desc">Enhanced Due Diligence — PeP flag ativo ou risco elevado</div></div>
+          <div class="state-row"><div class="state-dot" style="background:var(--ok)"></div><div class="state-name">approved</div><div class="state-desc">Processo aprovado pela equipa de compliance</div></div>
+          <div class="state-row"><div class="state-dot" style="background:var(--err)"></div><div class="state-name">rejected</div><div class="state-desc">Processo rejeitado — motivo obrigatório no registo</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTEGRAÇÃO -->
+    <div class="section" id="integracao">
+      <div class="sec-badge">Frontend</div>
+      <div class="sec-title">Integração Frontend → Backend</div>
+      <div class="sec-sub">Alterações necessárias ao <code style="background:var(--surface2);padding:1px 6px;border-radius:4px">index.html</code> para ligar à API real.</div>
+
+      <div class="ibox">
+        <strong>Autenticação por token de URL (recomendado)</strong>
+        O backend gera um token temporário único por processo. O requerente acede via <code>kyc.fivecredit.pt?token=xxx</code>. O frontend lê o token com <code>new URLSearchParams(window.location.search).get('token')</code>.
+      </div>
+
+      <div class="card">
+        <div class="clbl">submitForm() — substituir por chamada real</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>index.html — JavaScript</span><span class="lang">js</span></div>
+          <pre><code><span class="kw">async function</span> <span class="fn">submitForm</span>() {
+  <span class="kw">const</span> errs = <span class="fn">validateRequired</span>();
+  <span class="kw">if</span> (errs.length > <span class="num">0</span>) { <span class="fn">showToast</span>(errs); <span class="kw">return</span>; }
+
+  <span class="kw">const</span> fd = <span class="fn">buildFormData</span>();
+
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.fivecredit.pt/v1/kyc/submit'</span>, {
+    method: <span class="str">'POST'</span>,
+    headers: { <span class="str">'Authorization'</span>: <span class="str">'Bearer '</span> + <span class="fn">getToken</span>() },
+    body: fd
+  });
+
+  <span class="kw">const</span> { ref } = <span class="kw">await</span> res.<span class="fn">json</span>();
+  <span class="cm">// mostrar confirmação e limpar localStorage</span>
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="clbl">buildFormData() — construir o payload completo</div>
+        <div class="code-block">
+          <div class="code-hdr"><span>index.html — JavaScript</span><span class="lang">js</span></div>
+          <pre><code><span class="kw">function</span> <span class="fn">buildFormData</span>() {
+  <span class="kw">const</span> fd = <span class="kw">new</span> <span class="fn">FormData</span>();
+
+  <span class="cm">// Campos de texto</span>
+  document.<span class="fn">querySelectorAll</span>(<span class="str">'input[name], textarea[name]'</span>).<span class="fn">forEach</span>(el => {
+    <span class="kw">if</span> (el.type !== <span class="str">'file'</span>) fd.<span class="fn">append</span>(el.name, el.value);
+  });
+
+  <span class="cm">// Seleções e metadados</span>
+  fd.<span class="fn">append</span>(<span class="str">'product_selected'</span>, <span class="fn">getSelected</span>(<span class="str">'product-opts'</span>));
+  fd.<span class="fn">append</span>(<span class="str">'lang'</span>, currentLang);
+  fd.<span class="fn">append</span>(<span class="str">'guarantor_count'</span>, avalistaCount);
+
+  <span class="cm">// PeP yes/no</span>
+  [<span class="str">'p1d'</span>,<span class="str">'p2d'</span>,<span class="str">'p3d'</span>,<span class="str">'p4d'</span>].<span class="fn">forEach</span>((id, i) => {
+    <span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">`.yn-btn.yes.on[onclick*="'${id}'"]`</span>);
+    fd.<span class="fn">append</span>(<span class="str">`pep_q${i+1}`</span>, btn ? <span class="str">'yes'</span> : <span class="str">'no'</span>);
+  });
+
+  <span class="cm">// ESG checkboxes Q21/Q22</span>
+  [<span class="str">'esg_q21'</span>, <span class="str">'esg_q22'</span>].<span class="fn">forEach</span>(name => {
+    document.<span class="fn">querySelectorAll</span>(<span class="str">`input[name="${name}"]:checked`</span>)
+      .<span class="fn">forEach</span>(cb => fd.<span class="fn">append</span>(name + <span class="str">'[]'</span>, cb.value));
+  });
+
+  <span class="cm">// Ficheiros</span>
+  Object.<span class="fn">entries</span>(docFiles).<span class="fn">forEach</span>(([key, files]) => {
+    files.<span class="fn">forEach</span>(f => fd.<span class="fn">append</span>(<span class="str">`file_${key}[]`</span>, f));
+  });
+
+  <span class="kw">return</span> fd;
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENV -->
+    <div class="section" id="env">
+      <div class="sec-badge">Config</div>
+      <div class="sec-title">Configuração de Ambiente</div>
+      <div class="sec-sub">Variáveis de ambiente recomendadas para o backend.</div>
+      <div class="card">
+        <div class="code-block">
+          <div class="code-hdr"><span>.env</span><span class="lang">env</span></div>
+          <pre><code><span class="cm"># API</span>
+<span class="key">API_BASE_URL</span>=https://api.fivecredit.pt
+<span class="key">API_VERSION</span>=v1
+
+<span class="cm"># Storage</span>
+<span class="key">STORAGE_BUCKET</span>=fc-kyc-documents
+<span class="key">STORAGE_REGION</span>=eu-west-1
+<span class="key">STORAGE_ENCRYPTION</span>=AES256
+
+<span class="cm"># Database</span>
+<span class="key">DB_ENCRYPT_KEY</span>=&lt;32-byte-key&gt;
+
+<span class="cm"># Security</span>
+<span class="key">JWT_SECRET</span>=&lt;secret&gt;
+<span class="key">JWT_EXPIRY</span>=3600
+<span class="key">RATE_LIMIT_MAX</span>=10
+<span class="key">RATE_LIMIT_WINDOW</span>=3600
+
+<span class="cm"># Compliance</span>
+<span class="key">DATA_RETENTION_YEARS</span>=5
+<span class="key">PEP_AUTO_FLAG</span>=true</code></pre>
+        </div>
+      </div>
+
+      <div class="ibox green" style="margin-top:0">
+        <strong>Contacto Compliance</strong>
+        compliance@fivecredit.pt · www.fivecredit.pt
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Nav highlight on scroll
+const sections = document.querySelectorAll('.section');
+const links = document.querySelectorAll('.nav-list a');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.nav-list a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
